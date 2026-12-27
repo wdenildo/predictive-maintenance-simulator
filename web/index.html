@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Preditivo — Esqueleto</title>
+<style>body{font-family:system-ui;background:#0b1220;color:#e8eef7;margin:0;padding:24px}h1{font-size:22px}.sub{color:#93a4bb}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:20px 0}
+.card{background:#131e33;border:1px solid #24365a;border-radius:14px;padding:18px}.label{color:#93a4bb;font-size:13px}
+.value{font-size:34px;font-weight:700;margin:6px 0}.unit{font-size:15px;color:#93a4bb}
+.ok{color:#34d399}.warn{color:#fbbf24}.bad{color:#f87171}
+canvas{width:100%;height:180px;background:#131e33;border:1px solid #24365a;border-radius:14px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.box{background:#1a2a47;border:1px solid #2d4a7a;padding:10px 14px;border-radius:10px;font-size:14px}.arrow{color:#5b7db3}
+#ia{background:#132a1e;border:1px solid #1f5c3a;border-radius:14px;padding:18px;line-height:1.55}
+button{background:#2563eb;color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:15px}</style></head>
+<body><h1>🔧 Lab Preditivo — Bomba de Injeção 01</h1><p class="sub">Esqueleto com dados simulados. Quando o kit chegar, o ESP32 alimenta estes mesmos campos via Wi-Fi.</p>
+<div class="flow"><span class="box">Sensores na máquina</span><span class="arrow">→</span><span class="box">ESP32 (RMS + FFT)</span><span class="arrow">→</span><span class="box">Servidor Python + PostgreSQL</span><span class="arrow">→</span><span class="box">IA diagnostica</span><span class="arrow">→</span><span class="box">Pulse / WhatsApp</span></div>
+<div class="grid">
+<div class="card"><div class="label">VIBRAÇÃO (RMS)</div><div class="value" id="vib">2.4 <span class="unit">mm/s</span></div><div id="vibStatus" class="ok">● normal</div></div>
+<div class="card"><div class="label">TEMPERATURA MANCAL</div><div class="value" id="temp">58 <span class="unit">°C</span></div><div id="tempStatus" class="ok">● normal</div></div>
+<div class="card"><div class="label">CORRENTE DO MOTOR</div><div class="value" id="corr">18.2 <span class="unit">A</span></div><div id="corrStatus" class="ok">● normal</div></div>
+<div class="card"><div class="label">SAÚDE DA MÁQUINA</div><div class="value ok" id="saude">94%</div><div class="sub">baseline de 72h</div></div></div>
+<canvas id="chart" width="1000" height="180"></canvas>
+<p><button onclick="simularFalha()">Simular desgaste de rolamento</button> <button onclick="resetar()">Voltar ao normal</button></p>
+<div id="ia"><strong>🤖 Leitura da IA</strong><p id="iaTexto">Máquina operando dentro do padrão. Vibração, temperatura e corrente estáveis nas últimas 72 horas. Nenhuma ação necessária.</p></div>
+<script>
+let falha=false, hist=Array(80).fill(2.4);
+function tick(){
+  let base=falha?5.8:2.4, vib=base+(Math.random()-.5)*.5;
+  let temp=(falha?76:58)+(Math.random()-.5)*2, corr=(falha?21.5:18.2)+(Math.random()-.5)*.6;
+  hist.push(vib);hist.shift();
+  vibEl.textContent=vib.toFixed(1)+' mm/s';tempEl.textContent=temp.toFixed(0)+' °C';corrEl.textContent=corr.toFixed(1)+' A';
+  let saude=falha?61:94;saudeEl.textContent=saude+'%';saudeEl.className='value '+(falha?'warn':'ok');
+  vibStatus.textContent=falha?'▲ acima do baseline':'● normal';vibStatus.className=falha?'warn':'ok';
+  tempStatus.textContent=falha?'▲ subindo junto':'● normal';tempStatus.className=falha?'warn':'ok';
+  corrStatus.textContent=falha?'▲ carga maior':'● normal';corrStatus.className=falha?'warn':'ok';
+  desenhar();
+}
+const vibEl=document.getElementById('vib'),tempEl=document.getElementById('temp'),corrEl=document.getElementById('corr'),
+saudeEl=document.getElementById('saude'),vibStatus=document.getElementById('vibStatus'),
+tempStatus=document.getElementById('tempStatus'),corrStatus=document.getElementById('corrStatus');
+function desenhar(){let c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,1000,180);
+x.strokeStyle='#f59e0b';x.setLineDash([6,6]);x.beginPath();x.moveTo(0,180-4.5*18);x.lineTo(1000,180-4.5*18);x.stroke();x.setLineDash([]);
+x.strokeStyle='#38bdf8';x.lineWidth=2.5;x.beginPath();
+hist.forEach((v,i)=>{let px=i*(1000/79),py=180-v*18;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+x.fillStyle='#93a4bb';x.font='13px system-ui';x.fillText('vibração mm/s — linha tracejada = limite de alerta (4,5)',12,20);}
+function simularFalha(){falha=true;document.getElementById('iaTexto').textContent='Vibração subiu de 2,4 para ~5,8 mm/s com temperatura e corrente acompanhando. Padrão compatível com desgaste de rolamento do mancal. Recomendação: inspecionar na próxima janela de parada e programar troca do rolamento antes da quebra. Risco estimado de parada não planejada nos próximos 7–14 dias se nada for feito.';}
+function resetar(){falha=false;document.getElementById('iaTexto').textContent='Máquina operando dentro do padrão. Vibração, temperatura e corrente estáveis. Nenhuma ação necessária.';}
+setInterval(tick,700);tick();
+</script></body></html>

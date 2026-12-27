@@ -13,6 +13,8 @@ Paradas não planejadas custam produção, prazo e reputação. Este simulador p
 - quantificar o retorno de um programa preditivo (ROI, payback, custo evitado);
 - demonstrar, com dados, o valor de sair da manutenção corretiva para a preditiva.
 
+![Simulação de desgaste de rolamento](docs/simulacao-desgaste-rolamento.png)
+
 ## Arquitetura
 
 ```
